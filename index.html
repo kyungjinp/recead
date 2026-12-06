@@ -1451,16 +1451,7 @@
       };
     }
 
-        col._scrollTimer = setTimeout(() => {
-          const idx = Math.max(0, Math.min(items.length - 1, Math.round(col.scrollTop / itemHeight)));
-          const chosen = items[idx];
-          if (!chosen) return;
-          col.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
-          onCommit(Number(chosen.dataset.val));
-        }, 85);
-      };
-    }
-
+        
     function renderDateWheelColumns() {
       const yearCol = document.getElementById('picker-year-col');
       const monthCol = document.getElementById('picker-month-col');
