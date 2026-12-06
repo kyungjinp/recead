@@ -51,7 +51,7 @@
     }
 
     .top-safe-header {
-      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .font-receipt {
@@ -278,11 +278,13 @@
 </head>
 <body>
   <div class="app-shell" id="app">
-    <header class="sticky top-0 z-20 bg-[#ececec]/90 backdrop-blur-md px-5 top-safe-header pb-3 flex items-center justify-between border-b border-black/5">
-      <div class="flex items-center">
-        <span class="font-brand-logo text-[22px] leading-none text-gray-950">RECEAD</span>
+    <header class="sticky top-0 z-20 bg-[#ececec] px-5 top-safe-header border-b border-black/5">
+      <div class="h-14 flex items-center justify-between">
+        <div class="flex items-center">
+          <span class="font-brand-logo text-[22px] leading-none text-gray-950">RECEAD</span>
+        </div>
+        <div id="header-actions" class="h-8 flex items-center justify-end min-w-[60px]"></div>
       </div>
-      <div id="header-actions"></div>
     </header>
 
     <main id="main-content" class="flex-1 pb-28 overflow-y-auto no-scrollbar"></main>
