@@ -273,11 +273,25 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    
+    .recead-top-bar {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      z-index: 30;
+      background-color: #ececec !important;
+      opacity: 1 !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
   </style>
 </head>
 <body>
   <div class="app-shell" id="app">
-      <header class="recead-top-bar fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] px-5">
+      <header class="recead-top-bar px-5">
       <div class="h-16 pt-2.5 flex items-center justify-between">
         <div class="flex items-center">
           <span class="font-brand-logo text-[22px] leading-none text-gray-950">RECEAD</span>
