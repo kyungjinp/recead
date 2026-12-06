@@ -247,9 +247,17 @@
       height: 132px;
       overflow-y: scroll;
       scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       scrollbar-width: none;
       -ms-overflow-style: none;
       position: relative;
+    }
+
+    body.modal-open-lock,
+    body.modal-open-lock #main-content {
+      overflow: hidden !important;
+      overscroll-behavior: none;
     }
     .wheel-container::-webkit-scrollbar {
       display: none;
@@ -341,7 +349,8 @@
       </button>
     </nav>
 
-<div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 hidden pointer-events-none items-end sm:items-center justify-center p-0 sm:p-4">      <div id="modal-content" onclick="event.stopPropagation()" class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[90dvh] overflow-y-auto shadow-2xl"></div>
+<<div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-content" onclick="event.stopPropagation()" class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl"></div>
     </div>
 
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
@@ -2397,12 +2406,14 @@
       const backdrop = document.getElementById('modal-backdrop');
       backdrop.classList.remove('hidden', 'pointer-events-none');
       backdrop.classList.add('flex');
+      document.body.classList.add('modal-open-lock');
     }
 
     function hideModal() {
       const backdrop = document.getElementById('modal-backdrop');
       backdrop.classList.add('hidden', 'pointer-events-none');
       backdrop.classList.remove('flex');
+      document.body.classList.remove('modal-open-lock');
     }
 
     function closeAllModals(e) {
