@@ -245,10 +245,10 @@
 
     .wheel-container {
       height: 132px;
-      overflow-y: scroll;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       scroll-snap-type: y mandatory;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
+      overscroll-behavior-y: contain;
       scrollbar-width: none;
       -ms-overflow-style: none;
       position: relative;
@@ -256,12 +256,13 @@
 
     body.modal-open-lock,
     body.modal-open-lock #main-content {
-      overflow: hidden !important;
       overscroll-behavior: none;
     }
+
     .wheel-container::-webkit-scrollbar {
       display: none;
     }
+
     .wheel-item {
       height: 44px;
       display: flex;
@@ -281,7 +282,7 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    
+
     .recead-top-bar {
       position: fixed;
       top: 0;
@@ -295,11 +296,80 @@
       padding-top: env(safe-area-inset-top, 0px);
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     }
+
+    .date-picker-modal-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      background: #242426;
+      color: #f5f5f7;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .date-wheel-wrapper {
+      position: relative;
+      height: 220px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 0.9fr;
+      align-items: center;
+      padding: 0 18px;
+      user-select: none;
+    }
+
+    .date-wheel-highlight {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.11);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .date-wheel-col {
+      position: relative;
+      z-index: 2;
+      height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 88px 0;
+    }
+
+    .date-wheel-col::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-wheel-item {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 19px;
+      font-weight: 400;
+      color: rgba(245, 245, 247, 0.42);
+      transition: color 0.12s ease, transform 0.12s ease, font-weight 0.12s ease;
+      cursor: pointer;
+    }
+
+    .date-wheel-item.is-selected {
+      color: #ffffff;
+      font-size: 23px;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell" id="app">
-      <header class="recead-top-bar px-5">
+    <header class="recead-top-bar px-5">
       <div class="h-16 pt-2.5 flex items-center justify-between">
         <div class="flex items-center">
           <span class="font-brand-logo text-[22px] leading-none text-gray-950">RECEAD</span>
@@ -309,7 +379,7 @@
     </header>
 
     <main id="main-content" class="flex-1 pt-[calc(64px+env(safe-area-inset-top,0px))] pb-28 overflow-y-auto no-scrollbar"></main>
-    
+
     <button
       onclick="openRecordModal()"
       aria-label="새 독서 기록 추가"
@@ -320,7 +390,8 @@
       </svg>
     </button>
 
-<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-20 bg-white border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 gap-1">      <button onclick="switchTab('receipt')" id="nav-receipt" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-20 bg-white border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 gap-1">
+      <button onclick="switchTab('receipt')" id="nav-receipt" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
@@ -349,8 +420,28 @@
       </button>
     </nav>
 
-<<div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] hidden pointer-events-none items-end sm:items-center justify-center p-0 sm:p-4">
       <div id="modal-content" onclick="event.stopPropagation()" class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl"></div>
+    </div>
+
+    <div id="date-picker-modal" onclick="closeDatePickerModal()" class="fixed inset-0 z-50 bg-black/65 hidden items-center justify-center p-5">
+      <div class="date-picker-modal-card" onclick="event.stopPropagation()">
+        <div class="pt-5 pb-2 text-center text-[19px] font-semibold text-white">날짜 선택</div>
+        <div class="date-wheel-wrapper">
+          <div class="date-wheel-highlight"></div>
+          <div id="picker-year-col" class="date-wheel-col"></div>
+          <div id="picker-month-col" class="date-wheel-col"></div>
+          <div id="picker-day-col" class="date-wheel-col"></div>
+        </div>
+        <div class="grid grid-cols-2 border-t border-white/10">
+          <button type="button" onclick="closeDatePickerModal()" class="py-4 text-[17px] font-medium text-[#ff6b6b] active:bg-white/5">
+            취소
+          </button>
+          <button type="button" onclick="confirmDatePickerModal()" class="py-4 text-[17px] font-medium text-[#ff6b6b] border-l border-white/10 active:bg-white/5">
+            확인
+          </button>
+        </div>
+      </div>
     </div>
 
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
@@ -372,6 +463,10 @@
       const [y, m, d] = dateStr.split('-').map(Number);
       if (!y || !m || !d) return null;
       return { year: y, month: m, day: d };
+    }
+
+    function getDaysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
     }
 
     function getYes24SpineUrl(goodsNo) {
@@ -1245,6 +1340,179 @@
     }
 
     // ==========================================
+    // 8-2. 독립 날짜 선택 휠 팝업 모달
+    // ==========================================
+    let datePickerState = {
+      year: 2026,
+      month: 12,
+      day: 7,
+      onConfirm: null
+    };
+
+    function openDatePickerModal(initialDateStr, onConfirm) {
+      const parsed = parseDateParts(initialDateStr);
+      const fallback = new Date();
+      const rawYear = parsed ? parsed.year : fallback.getFullYear();
+      const clampedYear = PICKER_YEARS.includes(rawYear)
+        ? rawYear
+        : Math.max(PICKER_YEARS[0], Math.min(PICKER_YEARS[PICKER_YEARS.length - 1], rawYear));
+      const month = parsed ? Math.max(1, Math.min(12, parsed.month)) : (fallback.getMonth() + 1);
+      const maxDay = getDaysInMonth(clampedYear, month);
+      const day = parsed ? Math.max(1, Math.min(maxDay, parsed.day)) : Math.min(maxDay, fallback.getDate());
+
+      datePickerState = {
+        year: clampedYear,
+        month,
+        day,
+        onConfirm
+      };
+
+      const modal = document.getElementById('date-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderDateWheelColumns();
+    }
+
+    function closeDatePickerModal() {
+      const modal = document.getElementById('date-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      datePickerState.onConfirm = null;
+    }
+
+    function confirmDatePickerModal() {
+      const maxDay = getDaysInMonth(datePickerState.year, datePickerState.month);
+      const safeDay = Math.min(datePickerState.day, maxDay);
+      const formatted = buildDateStr(datePickerState.year, datePickerState.month, safeDay);
+      const cb = datePickerState.onConfirm;
+      closeDatePickerModal();
+      if (typeof cb === 'function') {
+        cb(formatted);
+      }
+    }
+
+    function updatePickerItemStyles(col, selectedVal) {
+      col.querySelectorAll('.date-wheel-item').forEach(el => {
+        el.classList.toggle('is-selected', Number(el.dataset.val) === Number(selectedVal));
+      });
+    }
+
+    function syncPickerColScroll(col, targetVal, smooth = false) {
+      if (!col) return;
+      const itemHeight = 44;
+      const items = Array.from(col.querySelectorAll('.date-wheel-item'));
+      const idx = items.findIndex(el => Number(el.dataset.val) === Number(targetVal));
+      if (idx >= 0) {
+        if (smooth) {
+          col.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
+        } else {
+          col.scrollTop = idx * itemHeight;
+        }
+      }
+    }
+
+    function bindDatePickerColumn(col, onCommit) {
+      if (!col) return;
+      col.onscroll = () => {
+        clearTimeout(col._scrollTimer);
+        const itemHeight = 44;
+        const items = Array.from(col.querySelectorAll('.date-wheel-item'));
+        const liveIdx = Math.max(0, Math.min(items.length - 1, Math.round(col.scrollTop / itemHeight)));
+        if (items[liveIdx]) {
+          updatePickerItemStyles(col, Number(items[liveIdx].dataset.val));
+        }
+
+        col._scrollTimer = setTimeout(() => {
+          const idx = Math.max(0, Math.min(items.length - 1, Math.round(col.scrollTop / itemHeight)));
+          const chosen = items[idx];
+          if (!chosen) return;
+          col.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
+          onCommit(Number(chosen.dataset.val));
+        }, 85);
+      };
+    }
+
+    function renderDateWheelColumns() {
+      const yearCol = document.getElementById('picker-year-col');
+      const monthCol = document.getElementById('picker-month-col');
+      const dayCol = document.getElementById('picker-day-col');
+      if (!yearCol || !monthCol || !dayCol) return;
+
+      const months = Array.from({ length: 12 }, (_, i) => i + 1);
+      const maxDay = getDaysInMonth(datePickerState.year, datePickerState.month);
+      if (datePickerState.day > maxDay) {
+        datePickerState.day = maxDay;
+      }
+      const days = Array.from({ length: maxDay }, (_, i) => i + 1);
+
+      yearCol.innerHTML = PICKER_YEARS.map(y =>
+        `<div class="date-wheel-item ${y === datePickerState.year ? 'is-selected' : ''}" data-val="${y}">${y}년</div>`
+      ).join('');
+
+      monthCol.innerHTML = months.map(m =>
+        `<div class="date-wheel-item ${m === datePickerState.month ? 'is-selected' : ''}" data-val="${m}">${m}월</div>`
+      ).join('');
+
+      dayCol.innerHTML = days.map(d =>
+        `<div class="date-wheel-item ${d === datePickerState.day ? 'is-selected' : ''}" data-val="${d}">${d}일</div>`
+      ).join('');
+
+      yearCol.querySelectorAll('.date-wheel-item').forEach((el, idx) => {
+        el.onclick = () => {
+          yearCol.scrollTo({ top: idx * 44, behavior: 'smooth' });
+          const nextVal = Number(el.dataset.val);
+          if (datePickerState.year !== nextVal) {
+            datePickerState.year = nextVal;
+            renderDateWheelColumns();
+          }
+        };
+      });
+
+      monthCol.querySelectorAll('.date-wheel-item').forEach((el, idx) => {
+        el.onclick = () => {
+          monthCol.scrollTo({ top: idx * 44, behavior: 'smooth' });
+          const nextVal = Number(el.dataset.val);
+          if (datePickerState.month !== nextVal) {
+            datePickerState.month = nextVal;
+            renderDateWheelColumns();
+          }
+        };
+      });
+
+      dayCol.querySelectorAll('.date-wheel-item').forEach((el, idx) => {
+        el.onclick = () => {
+          dayCol.scrollTo({ top: idx * 44, behavior: 'smooth' });
+          const nextVal = Number(el.dataset.val);
+          datePickerState.day = nextVal;
+          updatePickerItemStyles(dayCol, nextVal);
+        };
+      });
+
+      bindDatePickerColumn(yearCol, (val) => {
+        if (datePickerState.year !== val) {
+          datePickerState.year = val;
+          renderDateWheelColumns();
+        }
+      });
+
+      bindDatePickerColumn(monthCol, (val) => {
+        if (datePickerState.month !== val) {
+          datePickerState.month = val;
+          renderDateWheelColumns();
+        }
+      });
+
+      bindDatePickerColumn(dayCol, (val) => {
+        datePickerState.day = val;
+        updatePickerItemStyles(dayCol, val);
+      });
+
+      syncPickerColScroll(yearCol, datePickerState.year, false);
+      syncPickerColScroll(monthCol, datePickerState.month, false);
+      syncPickerColScroll(dayCol, datePickerState.day, false);
+    }
+
+    // ==========================================
     // 9. 모달 시스템: YES24 GAS 검색 (책 표지 표시) + 책 기록하기
     // ==========================================
     const SPINE_PALETTES = [
@@ -1348,9 +1616,52 @@
       renderRecordModalContent();
     }
 
+    function openRecordStartDatePicker() {
+      const currentStr = buildDateStr(recordFormState.startYear, recordFormState.startMonth, recordFormState.startDay);
+      openDatePickerModal(currentStr, (pickedStr) => {
+        const parts = parseDateParts(pickedStr);
+        if (!parts) return;
+        recordFormState.startYear = parts.year;
+        recordFormState.startMonth = parts.month;
+        recordFormState.startDay = parts.day;
+
+        if (recordFormState.hasEndDate) {
+          const endStr = buildDateStr(recordFormState.endYear, recordFormState.endMonth, recordFormState.endDay);
+          if (endStr < pickedStr) {
+            recordFormState.endYear = parts.year;
+            recordFormState.endMonth = parts.month;
+            recordFormState.endDay = parts.day;
+          }
+        }
+        renderRecordModalContent();
+      });
+    }
+
+    function openRecordEndDatePicker() {
+      const startStr = buildDateStr(recordFormState.startYear, recordFormState.startMonth, recordFormState.startDay);
+      const rawEndStr = buildDateStr(recordFormState.endYear, recordFormState.endMonth, recordFormState.endDay);
+      const initialStr = rawEndStr < startStr ? startStr : rawEndStr;
+
+      openDatePickerModal(initialStr, (pickedStr) => {
+        if (pickedStr < startStr) {
+          showToast('종료일은 시작일보다 이를 수 없습니다.');
+          return;
+        }
+        const parts = parseDateParts(pickedStr);
+        if (!parts) return;
+        recordFormState.hasEndDate = true;
+        recordFormState.endYear = parts.year;
+        recordFormState.endMonth = parts.month;
+        recordFormState.endDay = parts.day;
+        renderRecordModalContent();
+      });
+    }
+
     function renderRecordModalContent() {
       const sel = recordFormState.selectedYes24Book;
       const selMeta = sel ? formatBookMeta(sel) : '';
+      const startDisplay = `${recordFormState.startYear}.${String(recordFormState.startMonth).padStart(2, '0')}.${String(recordFormState.startDay).padStart(2, '0')}`;
+      const endDisplay = `${recordFormState.endYear}.${String(recordFormState.endMonth).padStart(2, '0')}.${String(recordFormState.endDay).padStart(2, '0')}`;
 
       const modal = document.getElementById('modal-content');
       modal.innerHTML = `
@@ -1506,15 +1817,17 @@
             `}
           </div>
 
-          <div class="mb-5 space-y-4">
+          <div class="mb-5 space-y-3.5">
             <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-bold text-gray-700">2. 시작일 (스크롤 선택)</label>
-                <span class="font-receipt text-xs font-bold text-gray-900">
-                  ${recordFormState.startYear}.${String(recordFormState.startMonth).padStart(2, '0')}.${String(recordFormState.startDay).padStart(2, '0')}
-                </span>
-              </div>
-              ${renderWheelPickerHTML('start', recordFormState.startYear, recordFormState.startMonth, recordFormState.startDay)}
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">2. 시작일</label>
+              <button
+                type="button"
+                onclick="openRecordStartDatePicker()"
+                class="w-full px-3.5 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200/70 active:scale-[0.99] border border-gray-200 flex items-center justify-between transition"
+              >
+                <span class="font-receipt text-sm font-extrabold text-gray-900">${startDisplay}</span>
+                <span class="text-xs font-bold text-gray-600">날짜 선택 →</span>
+              </button>
             </div>
 
             <div>
@@ -1539,14 +1852,14 @@
               </div>
 
               ${recordFormState.hasEndDate ? `
-                <div class="mt-2">
-                  <div class="text-right mb-1">
-                    <span class="font-receipt text-xs font-bold text-emerald-700">
-                      완독일: ${recordFormState.endYear}.${String(recordFormState.endMonth).padStart(2, '0')}.${String(recordFormState.endDay).padStart(2, '0')}
-                    </span>
-                  </div>
-                  ${renderWheelPickerHTML('end', recordFormState.endYear, recordFormState.endMonth, recordFormState.endDay)}
-                </div>
+                <button
+                  type="button"
+                  onclick="openRecordEndDatePicker()"
+                  class="w-full px-3.5 py-3 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 active:scale-[0.99] border border-emerald-200 flex items-center justify-between transition"
+                >
+                  <span class="font-receipt text-sm font-extrabold text-emerald-800">완독일: ${endDisplay}</span>
+                  <span class="text-xs font-bold text-emerald-700">날짜 변경 →</span>
+                </button>
               ` : `
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
                   종료일을 선택하지 않으면 <strong>'읽는 중'</strong> 상태로 독서내역에 저장됩니다.
@@ -1582,82 +1895,6 @@
           </button>
         </div>
       `;
-
-      syncWheelScrollPositions('start', recordFormState.startYear, recordFormState.startMonth, recordFormState.startDay);
-      if (recordFormState.hasEndDate) {
-        syncWheelScrollPositions('end', recordFormState.endYear, recordFormState.endMonth, recordFormState.endDay);
-      }
-    }
-
-    function renderWheelPickerHTML(prefix, selY, selM, selD) {
-      const years = PICKER_YEARS;
-      const months = Array.from({ length: 12 }, (_, i) => i + 1);
-      const days = Array.from({ length: 31 }, (_, i) => i + 1);
-
-      return `
-        <div class="relative grid grid-cols-3 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
-          <div class="pointer-events-none absolute top-[44px] left-2 right-2 h-[44px] bg-white rounded-xl shadow-xs border border-gray-200/80 z-0"></div>
-
-          <div id="wheel-${prefix}-year" onscroll="handleWheelScroll('${prefix}', 'year', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${years.map(y => `
-              <div onclick="scrollWheelTo('${prefix}', 'year', ${y})" class="wheel-item ${y === selY ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${y}년</div>
-            `).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-
-          <div id="wheel-${prefix}-month" onscroll="handleWheelScroll('${prefix}', 'month', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${months.map(m => `
-              <div onclick="scrollWheelTo('${prefix}', 'month', ${m})" class="wheel-item ${m === selM ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${String(m).padStart(2, '0')}월</div>
-            `).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-
-          <div id="wheel-${prefix}-day" onscroll="handleWheelScroll('${prefix}', 'day', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${days.map(d => `
-              <div onclick="scrollWheelTo('${prefix}', 'day', ${d})" class="wheel-item ${d === selD ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${String(d).padStart(2, '0')}일</div>
-            `).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function syncWheelScrollPositions(prefix, y, m, d) {
-      const yEl = document.getElementById(`wheel-${prefix}-year`);
-      const mEl = document.getElementById(`wheel-${prefix}-month`);
-      const dEl = document.getElementById(`wheel-${prefix}-day`);
-      const yIdx = Math.max(0, PICKER_YEARS.indexOf(y));
-      if (yEl) yEl.scrollTop = yIdx * 44;
-      if (mEl) mEl.scrollTop = (m - 1) * 44;
-      if (dEl) dEl.scrollTop = (d - 1) * 44;
-    }
-
-    function scrollWheelTo(prefix, unit, val) {
-      const el = document.getElementById(`wheel-${prefix}-${unit}`);
-      if (!el) return;
-      const idx = unit === 'year' ? Math.max(0, PICKER_YEARS.indexOf(val)) : val - 1;
-      el.scrollTo({ top: idx * 44, behavior: 'smooth' });
-    }
-
-    function handleWheelScroll(prefix, unit, el) {
-      clearTimeout(el._scrollTimer);
-      el._scrollTimer = setTimeout(() => {
-        const idx = Math.round(el.scrollTop / 44);
-        if (unit === 'year') {
-          const safeIdx = Math.max(0, Math.min(PICKER_YEARS.length - 1, idx));
-          recordFormState[`${prefix}Year`] = PICKER_YEARS[safeIdx];
-        } else if (unit === 'month') {
-          const val = 1 + Math.max(0, Math.min(11, idx));
-          recordFormState[`${prefix}Month`] = val;
-        } else if (unit === 'day') {
-          const val = 1 + Math.max(0, Math.min(30, idx));
-          recordFormState[`${prefix}Day`] = val;
-        }
-        renderRecordModalContent();
-      }, 90);
     }
 
     function toggleEndDate(enable) {
@@ -1670,6 +1907,9 @@
           recordFormState.endMonth = recordFormState.startMonth;
           recordFormState.endDay = recordFormState.startDay;
         }
+        renderRecordModalContent();
+        openRecordEndDatePicker();
+        return;
       }
       renderRecordModalContent();
     }
@@ -1816,57 +2056,28 @@
       showModal();
     }
 
-    function readEditWheelValuesFromDOM() {
-      const yEl = document.getElementById('edit-wheel-year');
-      const mEl = document.getElementById('edit-wheel-month');
-      const dEl = document.getElementById('edit-wheel-day');
-
-      if (yEl) {
-        const yIdx = Math.max(0, Math.min(PICKER_YEARS.length - 1, Math.round(yEl.scrollTop / 44)));
-        editEndState.endYear = PICKER_YEARS[yIdx];
-      }
-      if (mEl) {
-        const mIdx = Math.max(0, Math.min(11, Math.round(mEl.scrollTop / 44)));
-        editEndState.endMonth = mIdx + 1;
-      }
-      if (dEl) {
-        const dIdx = Math.max(0, Math.min(30, Math.round(dEl.scrollTop / 44)));
-        editEndState.endDay = dIdx + 1;
-      }
-    }
-
-    function highlightEditWheelItems() {
-      const mapping = [
-        { id: 'edit-wheel-year', activeVal: editEndState.endYear, getVal: (el) => Number(el.dataset.val) },
-        { id: 'edit-wheel-month', activeVal: editEndState.endMonth, getVal: (el) => Number(el.dataset.val) },
-        { id: 'edit-wheel-day', activeVal: editEndState.endDay, getVal: (el) => Number(el.dataset.val) }
-      ];
-
-      mapping.forEach(({ id, activeVal, getVal }) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.querySelectorAll('.wheel-item').forEach((item) => {
-          const v = getVal(item);
-          if (v === activeVal) {
-            item.classList.add('font-extrabold', 'text-gray-900');
-            item.classList.remove('text-gray-400');
-          } else {
-            item.classList.remove('font-extrabold', 'text-gray-900');
-            item.classList.add('text-gray-400');
-          }
-        });
+    function openDetailEndDatePicker(bookId) {
+      const currentStr = buildDateStr(editEndState.endYear, editEndState.endMonth, editEndState.endDay);
+      openDatePickerModal(currentStr, (pickedStr) => {
+        if (editEndState.startDate && pickedStr < editEndState.startDate) {
+          showToast('종료일은 시작일보다 이를 수 없습니다.');
+          return;
+        }
+        const parts = parseDateParts(pickedStr);
+        if (!parts) return;
+        editEndState.endYear = parts.year;
+        editEndState.endMonth = parts.month;
+        editEndState.endDay = parts.day;
+        const book = state.records.find(r => r.id === bookId);
+        if (book) renderBookDetailModal(book);
       });
-
-      const labelEl = document.getElementById('edit-end-date-label');
-      if (labelEl) {
-        labelEl.textContent = `${editEndState.endYear}.${String(editEndState.endMonth).padStart(2, '0')}.${String(editEndState.endDay).padStart(2, '0')}`;
-      }
     }
 
     function renderBookDetailModal(book) {
       const isReading = book.endDate === null;
       const modal = document.getElementById('modal-content');
       const coverUrl = book.coverUrl || getYes24CoverUrl(book.goodsNo);
+      const endDisplay = `${editEndState.endYear}.${String(editEndState.endMonth).padStart(2, '0')}.${String(editEndState.endDay).padStart(2, '0')}`;
 
       modal.innerHTML = `
         <div class="p-5">
@@ -1899,20 +2110,24 @@
 
           ${isReading ? `
             <div class="border-t border-gray-100 pt-4 mb-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-gray-900">완독 종료일 선택 (스크롤)</label>
-                <span id="edit-end-date-label" class="font-receipt text-xs font-bold text-emerald-700">
-                  ${editEndState.endYear}.${String(editEndState.endMonth).padStart(2, '0')}.${String(editEndState.endDay).padStart(2, '0')}
-                </span>
+              <div>
+                <label class="block text-xs font-bold text-gray-900 mb-1.5">완독 종료일 선택</label>
+                <button
+                  type="button"
+                  onclick="openDetailEndDatePicker('${book.id}')"
+                  class="w-full px-3.5 py-3 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 active:scale-[0.99] border border-emerald-200 flex items-center justify-between transition"
+                >
+                  <span id="edit-end-date-label" class="font-receipt text-sm font-extrabold text-emerald-800">${endDisplay}</span>
+                  <span class="text-xs font-bold text-emerald-700">날짜 선택 →</span>
+                </button>
               </div>
-              ${renderEditWheelHTML(editEndState.endYear, editEndState.endMonth, editEndState.endDay)}
 
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-bold text-gray-700">별점 & 한 줄 평</span>
                   <div class="flex gap-1">
                     ${[1, 2, 3, 4, 5].map(s => `
-                      <button type="button" onclick="readEditWheelValuesFromDOM(); editEndState.rating=${s}; renderBookDetailModal(state.records.find(r=>r.id==='${book.id}'))" class="text-base ${s <= editEndState.rating ? 'text-amber-400' : 'text-gray-300'}">★</button>
+                      <button type="button" onclick="editEndState.rating=${s}; renderBookDetailModal(state.records.find(r=>r.id==='${book.id}'))" class="text-base ${s <= editEndState.rating ? 'text-amber-400' : 'text-gray-300'}">★</button>
                     `).join('')}
                   </div>
                 </div>
@@ -1951,70 +2166,9 @@
           </div>
         </div>
       `;
-
-      if (isReading) {
-        const yEl = document.getElementById('edit-wheel-year');
-        const mEl = document.getElementById('edit-wheel-month');
-        const dEl = document.getElementById('edit-wheel-day');
-        const yIdx = Math.max(0, PICKER_YEARS.indexOf(editEndState.endYear));
-        if (yEl) yEl.scrollTop = yIdx * 44;
-        if (mEl) mEl.scrollTop = (editEndState.endMonth - 1) * 44;
-        if (dEl) dEl.scrollTop = (editEndState.endDay - 1) * 44;
-        highlightEditWheelItems();
-      }
-    }
-
-    function renderEditWheelHTML(selY, selM, selD) {
-      const years = PICKER_YEARS;
-      const months = Array.from({ length: 12 }, (_, i) => i + 1);
-      const days = Array.from({ length: 31 }, (_, i) => i + 1);
-
-      return `
-        <div class="relative grid grid-cols-3 bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
-          <div class="pointer-events-none absolute top-[44px] left-2 right-2 h-[44px] bg-white rounded-lg shadow-xs z-0"></div>
-          <div id="edit-wheel-year" onscroll="handleEditWheelScroll('year', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${years.map((y, idx) => `<div data-val="${y}" onclick="scrollEditWheelTo('edit-wheel-year', ${idx})" class="wheel-item ${y === selY ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${y}년</div>`).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-          <div id="edit-wheel-month" onscroll="handleEditWheelScroll('month', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${months.map((m, idx) => `<div data-val="${m}" onclick="scrollEditWheelTo('edit-wheel-month', ${idx})" class="wheel-item ${m === selM ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${String(m).padStart(2, '0')}월</div>`).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-          <div id="edit-wheel-day" onscroll="handleEditWheelScroll('day', this)" class="wheel-container z-10">
-            <div class="h-[44px]"></div>
-            ${days.map((d, idx) => `<div data-val="${d}" onclick="scrollEditWheelTo('edit-wheel-day', ${idx})" class="wheel-item ${d === selD ? 'font-extrabold text-gray-900' : 'text-gray-400'}">${String(d).padStart(2, '0')}일</div>`).join('')}
-            <div class="h-[44px]"></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function scrollEditWheelTo(wheelId, idx) {
-      const el = document.getElementById(wheelId);
-      if (!el) return;
-      el.scrollTo({ top: idx * 44, behavior: 'smooth' });
-    }
-
-    function handleEditWheelScroll(unit, el) {
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        const idx = Math.round(el.scrollTop / 44);
-        if (unit === 'year') {
-          const safeIdx = Math.max(0, Math.min(PICKER_YEARS.length - 1, idx));
-          editEndState.endYear = PICKER_YEARS[safeIdx];
-        } else if (unit === 'month') {
-          editEndState.endMonth = 1 + Math.max(0, Math.min(11, idx));
-        } else if (unit === 'day') {
-          editEndState.endDay = 1 + Math.max(0, Math.min(30, idx));
-        }
-        highlightEditWheelItems();
-      }, 60);
     }
 
     function completeReadingBook(bookId) {
-      readEditWheelValuesFromDOM();
       const book = state.records.find(r => r.id === bookId);
       if (!book) return;
       const nextEndDate = buildDateStr(editEndState.endYear, editEndState.endMonth, editEndState.endDay);
