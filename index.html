@@ -299,8 +299,7 @@
       </svg>
     </button>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-20 bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 gap-1">
-      <button onclick="switchTab('receipt')" id="nav-receipt" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-20 bg-white border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 gap-1">      <button onclick="switchTab('receipt')" id="nav-receipt" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
@@ -329,8 +328,7 @@
       </button>
     </nav>
 
-    <div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
-      <div id="modal-content" onclick="event.stopPropagation()" class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[90dvh] overflow-y-auto shadow-2xl"></div>
+<div id="modal-backdrop" onclick="closeAllModals(event)" class="fixed inset-0 z-40 bg-black/50 hidden pointer-events-none items-end sm:items-center justify-center p-0 sm:p-4">      <div id="modal-content" onclick="event.stopPropagation()" class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[90dvh] overflow-y-auto shadow-2xl"></div>
     </div>
 
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
@@ -2384,13 +2382,13 @@
     // ==========================================
     function showModal() {
       const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.remove('hidden');
+      backdrop.classList.remove('hidden', 'pointer-events-none');
       backdrop.classList.add('flex');
     }
 
     function hideModal() {
       const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.add('hidden');
+      backdrop.classList.add('hidden', 'pointer-events-none');
       backdrop.classList.remove('flex');
     }
 
