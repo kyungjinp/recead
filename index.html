@@ -277,7 +277,7 @@
 </head>
 <body>
   <div class="app-shell" id="app">
-      <header class="recead-top-bar px-5">
+      <header class="recead-top-bar fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] px-5">
       <div class="h-16 pt-2.5 flex items-center justify-between">
         <div class="flex items-center">
           <span class="font-brand-logo text-[22px] leading-none text-gray-950">RECEAD</span>
@@ -286,8 +286,8 @@
       </div>
     </header>
 
-    <main id="main-content" class="flex-1 pb-28 overflow-y-auto no-scrollbar"></main>
-
+    <main id="main-content" class="flex-1 pt-[calc(64px+env(safe-area-inset-top,0px))] pb-28 overflow-y-auto no-scrollbar"></main>
+    
     <button
       onclick="openRecordModal()"
       aria-label="새 독서 기록 추가"
