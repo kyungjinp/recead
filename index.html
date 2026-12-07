@@ -1347,7 +1347,7 @@
                       <p class="text-xs font-bold text-gray-900 truncate">${b.title}</p>
                       <p class="text-[11px] text-gray-500 truncate">${formatBookMeta(b)}</p>
                     </div>
-                    <span class="text-xs text-amber-500 shrink-0">${'★'.repeat(b.rating)}</span>
+                    <span class="shrink-0 inline-flex items-center">${renderStarRatingDisplay(b.rating, 'w-3.5 h-3.5')}</span>
                   </div>
                 `).join('')}
               </div>
@@ -2127,6 +2127,12 @@
       isEditingCompleted: false
     };
 
+    function setEditRating(val) {
+      editEndState.rating = normalizeHalfRating(val);
+      const book = state.records.find(r => r.id === editEndState.bookId);
+      if (book) renderBookDetailModal(book);
+    }
+
     function openBookDetailModal(bookId) {
       const book = state.records.find(r => r.id === bookId);
       if (!book) return;
@@ -2286,7 +2292,7 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-bold text-gray-700">별점 & 한 줄 평</span>
-                  ${renderHalfStarPicker(editEndState.rating, '(v) => { editEndState.rating = v; renderBookDetailModal(state.records.find(r=>r.id===\'' + book.id + '\')); }')}
+                  ${renderHalfStarPicker(editEndState.'setEditRating')}
                 </div>
                 <input
                   type="text"
@@ -2331,7 +2337,7 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-bold text-gray-700">별점 & 한 줄 평</span>
-                  ${renderHalfStarPicker(editEndState.rating, '(v) => { editEndState.rating = v; renderBookDetailModal(state.records.find(r=>r.id===\'' + book.id + '\')); }')}
+                  ${renderHalfStarPicker(editEndState.'setEditRating')}
                 </div>
                 <input
                   type="text"
@@ -2363,19 +2369,22 @@
           </div>
         `}
 
-        <div class="flex gap-2">
-          <button onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
-            삭제
-          </button>
-          ${!isReading && !editEndState.isEditingCompleted ? `
-            <button onclick="toggleCompletedBookEdit('${book.id}', true)" class="px-4 py-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">
-              수정
+          <div class="flex gap-2">
+            <button onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+              삭제
             </button>
-          ` : ''}
-          <button onclick="hideModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold hover:bg-gray-200">
-            닫기
-          </button>
+            ${!isReading && !editEndState.isEditingCompleted ? `
+              <button onclick="toggleCompletedBookEdit('${book.id}', true)" class="px-4 py-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">
+                수정
+              </button>
+            ` : ''}
+            <button onclick="hideModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold hover:bg-gray-200">
+              닫기
+            </button>
+          </div>
         </div>
+      `;
+    }
 
     function completeReadingBook(bookId) {
       const book = state.records.find(r => r.id === bookId);
