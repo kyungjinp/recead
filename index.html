@@ -1490,7 +1490,7 @@
       });
     }
 
-     function syncPickerColScroll(col, targetVal, smooth = false) {
+    function syncPickerColScroll(col, targetVal, smooth = false) {
       if (!col) return;
       const itemHeight = 36;
       const items = Array.from(col.querySelectorAll('.date-wheel-item'));
@@ -1525,7 +1525,6 @@
       };
     }
 
-        
     function renderDateWheelColumns() {
       const yearCol = document.getElementById('picker-year-col');
       const monthCol = document.getElementById('picker-month-col');
@@ -1639,7 +1638,7 @@
       endYear: 2026,
       endMonth: 12,
       endDay: 7,
-      rating: 5,
+      rating: 0,
       review: ''
     };
 
@@ -2274,7 +2273,6 @@
             </div>
           </div>
 
-          
           ${isReading ? `
             <div class="border-t border-gray-100 pt-4 mb-4 space-y-3">
               <div>
@@ -2292,7 +2290,7 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-bold text-gray-700">별점 & 한 줄 평</span>
-                  ${renderHalfStarPicker(editEndState.'setEditRating')}
+                  ${renderHalfStarPicker(editEndState.rating, 'setEditRating')}
                 </div>
                 <input
                   type="text"
@@ -2337,7 +2335,7 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-bold text-gray-700">별점 & 한 줄 평</span>
-                  ${renderHalfStarPicker(editEndState.'setEditRating')}
+                  ${renderHalfStarPicker(editEndState.rating, 'setEditRating')}
                 </div>
                 <input
                   type="text"
@@ -2357,17 +2355,17 @@
                 </button>
               </div>
             </div>
-        ` : `
-          <div class="bg-gray-50 rounded-2xl p-3.5 mb-4 border border-gray-100">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-bold text-gray-500">한 줄 평</span>
-              <span class="inline-flex items-center gap-1">${renderStarRatingDisplay(book.rating, 'w-4 h-4')}</span>
+          ` : `
+            <div class="bg-gray-50 rounded-2xl p-3.5 mb-4 border border-gray-100">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold text-gray-500">한 줄 평</span>
+                <span class="inline-flex items-center gap-1">${renderStarRatingDisplay(book.rating, 'w-4 h-4')}</span>
+              </div>
+              <p class="text-xs text-gray-800 leading-relaxed">
+                ${book.review ? `"${book.review}"` : '작성된 한 줄 평이 없습니다.'}
+              </p>
             </div>
-            <p class="text-xs text-gray-800 leading-relaxed">
-              ${book.review ? `"${book.review}"` : '작성된 한 줄 평이 없습니다.'}
-            </p>
-          </div>
-        `}
+          `}
 
           <div class="flex gap-2">
             <button onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
