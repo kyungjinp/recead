@@ -488,6 +488,10 @@
       return new Date(year, month, 0).getDate();
     }
 
+    function isValidImageUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
     function getYes24SpineUrl(goodsNo) {
       if (!goodsNo) return '';
       const cleanId = String(goodsNo).replace(/\D/g, '');
@@ -856,41 +860,58 @@
     }
 
     function renderSpineVisual(book, w, h, isNew = false) {
-      const spineUrl = book.spineUrl || getYes24SpineUrl(book.goodsNo);
-      const animClass = isNew ? 'spine-newly-added ring-2 ring-amber-400 ring-offset-1' : '';
+      const spineUrl = isValidImageUrl(book.spineUrl)
+        ? book.spineUrl.trim()
+        : getYes24SpineUrl(book.goodsNo);
+      const coverUrl = isValidImageUrl(book.coverUrl)
+        ? book.coverUrl.trim()
+        : getYes24CoverUrl(book.goodsNo);
 
-      if (spineUrl) {
-        return `
-          <div
-            style="width: ${w}px; height: ${h}px; background-color: ${book.spineColor || '#1e293b'};"
-            class="${animClass} relative shrink-0 rounded-[1.5px] overflow-hidden shadow-xs border border-black/15 pointer-events-none flex items-center justify-center"
-          >
-            <img
-              src="${spineUrl}"
-              alt="${book.title}"
-              class="w-full h-full object-fill block"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <div
-              style="display: none; background-color: ${book.spineColor || '#1e293b'}; color: ${book.textColor || '#f8fafc'};"
-              class="w-full h-full flex-col items-center justify-between py-1.5 px-[1px]"
-            >
-              <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-full h-[3px] shrink-0 opacity-90"></span>
-              <span class="spine-vertical-text text-[7px] max-h-[68px] opacity-95">${book.title}</span>
-              <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-full h-[2px] shrink-0 opacity-80"></span>
-            </div>
-          </div>
-        `;
-      }
+      const animClass = isNew ? 'spine-newly-added ring-2 ring-amber-400 ring-offset-1' : '';
+      const bgColor = book.spineColor || '#1e293b';
+      const fgColor = book.textColor || '#f8fafc';
+      const bandColor = book.bandColor || '#f59e0b';
+
+      const fallbackHtml = `
+        <div
+          style="display: ${(spineUrl || coverUrl) ? 'none' : 'flex'}; background-color: ${bgColor}; color: ${fgColor};"
+          class="spine-fallback w-full h-full flex-col items-center justify-between py-1.5 px-[1px]"
+        >
+          <span style="background-color: ${bandColor};" class="w-full h-[3px] shrink-0 opacity-90"></span>
+          <span class="spine-vertical-text text-[7px] max-h-[68px] opacity-95">${book.title}</span>
+          <span style="background-color: ${bandColor};" class="w-full h-[2px] shrink-0 opacity-80"></span>
+        </div>
+      `;
+
+      const coverCropHtml = coverUrl ? `
+        <img
+          src="${coverUrl}"
+          alt="${book.title}"
+          style="display: ${spineUrl ? 'none' : 'block'};"
+          class="spine-cover-crop w-full h-full object-cover object-center scale-125"
+          onload="if (this.naturalWidth <= 2 || this.naturalHeight <= 2) { this.style.display='none'; const fb = this.parentElement.querySelector('.spine-fallback'); if (fb) fb.style.display='flex'; }"
+          onerror="this.style.display='none'; const fb = this.parentElement.querySelector('.spine-fallback'); if (fb) fb.style.display='flex';"
+        />
+      ` : '';
+
+      const spineImgHtml = spineUrl ? `
+        <img
+          src="${spineUrl}"
+          alt="${book.title}"
+          class="spine-side-img w-full h-full object-fill block"
+          onload="if (this.naturalWidth <= 2 || this.naturalHeight <= 2) { this.style.display='none'; const cv = this.parentElement.querySelector('.spine-cover-crop'); const fb = this.parentElement.querySelector('.spine-fallback'); if (cv) cv.style.display='block'; else if (fb) fb.style.display='flex'; }"
+          onerror="this.style.display='none'; const cv = this.parentElement.querySelector('.spine-cover-crop'); const fb = this.parentElement.querySelector('.spine-fallback'); if (cv) cv.style.display='block'; else if (fb) fb.style.display='flex';"
+        />
+      ` : '';
 
       return `
         <div
-          style="width: ${w}px; height: ${h}px; background-color: ${book.spineColor || '#1e293b'}; color: ${book.textColor || '#f8fafc'};"
-          class="${animClass} relative shrink-0 rounded-[1.5px] flex flex-col items-center justify-between py-1.5 px-[1px] shadow-xs overflow-hidden border border-black/15 pointer-events-none"
+          style="width: ${w}px; height: ${h}px; background-color: ${bgColor};"
+          class="${animClass} relative shrink-0 rounded-[1.5px] overflow-hidden shadow-xs border border-black/15 pointer-events-none flex items-center justify-center"
         >
-          <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-full h-[3px] shrink-0 opacity-90"></span>
-          <span class="spine-vertical-text text-[7px] max-h-[68px] opacity-95">${book.title}</span>
-          <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-full h-[2px] shrink-0 opacity-80"></span>
+          ${spineImgHtml}
+          ${coverCropHtml}
+          ${fallbackHtml}
         </div>
       `;
     }
@@ -2614,15 +2635,42 @@
       showToast('영수증 형태 텍스트가 복사되었습니다!');
     }
 
-    async function loadSpineImageForCanvas(url) {
-      if (!url) return null;
+    async function loadImageElement(url) {
+      if (!isValidImageUrl(url)) return null;
       return new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
+        img.onload = () => {
+          if (img.naturalWidth > 2 && img.naturalHeight > 2) {
+            resolve(img);
+          } else {
+            resolve(null);
+          }
+        };
         img.onerror = () => resolve(null);
-        img.src = url;
+        img.src = url.trim();
       });
+    }
+
+    async function loadSpineOrCoverForCanvas(book) {
+      const spineUrl = isValidImageUrl(book.spineUrl)
+        ? book.spineUrl.trim()
+        : getYes24SpineUrl(book.goodsNo);
+      const coverUrl = isValidImageUrl(book.coverUrl)
+        ? book.coverUrl.trim()
+        : getYes24CoverUrl(book.goodsNo);
+
+      const spineImg = await loadImageElement(spineUrl);
+      if (spineImg) {
+        return { img: spineImg, isCoverCrop: false };
+      }
+
+      const coverImg = await loadImageElement(coverUrl);
+      if (coverImg) {
+        return { img: coverImg, isCoverCrop: true };
+      }
+
+      return { img: null, isCoverCrop: false };
     }
 
     async function downloadReceiptPNG() {
@@ -2743,19 +2791,21 @@
 
       cursorY += 135;
       const barGap = 4;
+      const totalSlots = Math.max(state.goal, completed.length);
       const bars = [];
-      for (let i = 0; i < state.goal; i++) {
+      for (let i = 0; i < totalSlots; i++) {
         if (i < completed.length) {
           const b = completed[i];
-          const spineImg = await loadSpineImageForCanvas(b.spineUrl || getYes24SpineUrl(b.goodsNo));
+          const media = await loadSpineOrCoverForCanvas(b);
           bars.push({
-            w: Math.max(12, Math.round(calcSpineWidth(b.pages, state.goal) * 1.1)),
-            h: Math.round(115 * b.heightRatio),
-            color: b.spineColor,
-            img: spineImg
+            w: Math.max(12, Math.round(calcSpineWidth(b.pages, totalSlots) * 1.1)),
+            h: Math.round(115 * (b.heightRatio || 0.92)),
+            color: b.spineColor || '#1e293b',
+            img: media.img,
+            isCoverCrop: media.isCoverCrop
           });
         } else {
-          bars.push({ w: 6, h: 102, color: fg, img: null });
+          bars.push({ w: 6, h: 102, color: fg, img: null, isCoverCrop: false });
         }
       }
       const totalBarW = bars.reduce((sum, b) => sum + b.w, 0) + (bars.length - 1) * barGap;
@@ -2764,7 +2814,17 @@
       bars.forEach(bar => {
         if (bar.img) {
           try {
-            ctx.drawImage(bar.img, bx, cursorY - bar.h, bar.w, bar.h);
+            if (bar.isCoverCrop) {
+              const targetAspect = bar.w / bar.h;
+              const zoom = 1.25;
+              const srcH = bar.img.naturalHeight / zoom;
+              const srcW = Math.min(bar.img.naturalWidth, srcH * targetAspect);
+              const sx = (bar.img.naturalWidth - srcW) / 2;
+              const sy = (bar.img.naturalHeight - srcH) / 2;
+              ctx.drawImage(bar.img, sx, sy, srcW, srcH, bx, cursorY - bar.h, bar.w, bar.h);
+            } else {
+              ctx.drawImage(bar.img, bx, cursorY - bar.h, bar.w, bar.h);
+            }
           } catch (e) {
             ctx.fillStyle = bar.color;
             ctx.fillRect(bx, cursorY - bar.h, bar.w, bar.h);
