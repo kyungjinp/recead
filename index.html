@@ -2250,7 +2250,10 @@
 
       modal.innerHTML = `
         <div class="p-5">
-          <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+          <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-2"></div>
+          <div class="flex justify-end mb-1">
+            <button type="button" onclick="hideModal()" aria-label="닫기" class="p-1.5 -mr-1 -mt-1 rounded-full hover:bg-gray-100 text-gray-500">✕</button>
+          </div>
 
           <div class="flex items-start gap-4 mb-5">
             <div class="shrink-0">
@@ -2304,8 +2307,13 @@
                   class="w-full px-3 py-2 rounded-xl bg-gray-100 text-xs focus:outline-none"
                 />
               </div>
+            </div>
 
-              <button type="button" onclick="completeReadingBook('${book.id}')" class="w-full py-3 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-md hover:bg-gray-800 active:scale-[0.99] transition">
+            <div class="flex gap-2">
+              <button type="button" onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                삭제
+              </button>
+              <button type="button" onclick="completeReadingBook('${book.id}')" class="flex-1 py-3 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-md hover:bg-gray-800 active:scale-[0.99] transition">
                 완독 저장하기
               </button>
             </div>
@@ -2349,15 +2357,15 @@
                   class="w-full px-3 py-2 rounded-xl bg-gray-100 text-xs focus:outline-none"
                 />
               </div>
+            </div>
 
-              <div class="flex gap-2">
-                <button type="button" onclick="toggleCompletedBookEdit('${book.id}', false)" class="px-4 py-3 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200">
-                  취소
-                </button>
-                <button type="button" onclick="saveCompletedBookEdit('${book.id}')" class="flex-1 py-3 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-md hover:bg-gray-800 active:scale-[0.99] transition">
-                  수정 저장하기
-                </button>
-              </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                삭제
+              </button>
+              <button type="button" onclick="saveCompletedBookEdit('${book.id}')" class="flex-1 py-3 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-md hover:bg-gray-800 active:scale-[0.99] transition">
+                수정
+              </button>
             </div>
           ` : `
             <div class="bg-gray-50 rounded-2xl p-3.5 mb-4 border border-gray-100">
@@ -2369,21 +2377,16 @@
                 ${book.review ? `"${book.review}"` : '작성된 한 줄 평이 없습니다.'}
               </p>
             </div>
-          `}
 
-          <div class="flex gap-2">
-            <button onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
-              삭제
-            </button>
-            ${!isReading && !editEndState.isEditingCompleted ? `
-              <button onclick="toggleCompletedBookEdit('${book.id}', true)" class="px-4 py-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">
+            <div class="flex gap-2">
+              <button type="button" onclick="deleteRecord('${book.id}')" class="px-4 py-3 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                삭제
+              </button>
+              <button type="button" onclick="toggleCompletedBookEdit('${book.id}', true)" class="flex-1 py-3 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800">
                 수정
               </button>
-            ` : ''}
-            <button onclick="hideModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold hover:bg-gray-200">
-              닫기
-            </button>
-          </div>
+            </div>
+          `}
         </div>
       `;
     }
