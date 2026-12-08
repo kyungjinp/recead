@@ -898,16 +898,18 @@
     function renderCoverThumb(book, className = 'w-11 h-16 rounded-md', textClass = 'text-[8px]') {
       const coverUrl = book.coverUrl || getYes24CoverUrl(book.goodsNo);
       return `
-        ${coverUrl ? `
-          <img src="${coverUrl}" alt="${book.title}" class="${className} shrink-0 object-cover shadow-xs bg-gray-100 border border-black/10" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-        ` : ''}
-        <div style="display: ${coverUrl ? 'none' : 'flex'}; background-color: ${book.spineColor || '#1e293b'}; color: ${book.textColor || '#f8fafc'};" class="${className} shrink-0 flex-col justify-between p-1 shadow-xs relative overflow-hidden border border-black/10">
-          <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-4 h-0.5 rounded-full"></span>
-          <span class="${textClass} font-bold leading-tight line-clamp-2">${book.title}</span>
+        <div class="${className} relative shrink-0 overflow-hidden shadow-xs bg-gray-100 border border-black/10">
+          ${coverUrl ? `
+            <img src="${coverUrl}" alt="${book.title}" class="w-full h-full object-cover block" onerror="this.style.display='none'; this.nextElementSibling.style.display='none'; this.parentElement.querySelector('.cover-fallback').style.display='flex';" />
+            <div class="cover-dim-overlay pointer-events-none absolute inset-0 bg-black/15"></div>
+          ` : ''}
+          <div style="display: ${coverUrl ? 'none' : 'flex'}; background-color: ${book.spineColor || '#1e293b'}; color: ${book.textColor || '#f8fafc'};" class="cover-fallback w-full h-full flex-col justify-between p-1 relative overflow-hidden">
+            <span style="background-color: ${book.bandColor || '#f59e0b'};" class="w-4 h-0.5 rounded-full"></span>
+            <span class="${textClass} font-bold leading-tight line-clamp-2">${book.title}</span>
+          </div>
         </div>
       `;
     }
-
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -1815,12 +1817,15 @@
                       >
                         <div class="flex items-center gap-2.5 min-w-0">
                           ${b.coverUrl ? `
-                            <img
-                              src="${b.coverUrl}"
-                              alt="${b.title}"
-                              class="w-8 h-11 object-cover rounded-[3px] shrink-0 bg-gray-200 border border-black/10"
-                              onerror="this.style.display='none'"
-                            />
+                            <div class="relative w-8 h-11 rounded-[3px] overflow-hidden shrink-0 bg-gray-200 border border-black/10">
+                              <img
+                                src="${b.coverUrl}"
+                                alt="${b.title}"
+                                class="w-full h-full object-cover block"
+                                onerror="this.parentElement.style.display='none'"
+                              />
+                              <div class="pointer-events-none absolute inset-0 bg-black/15"></div>
+                            </div>
                           ` : ''}
                           <div class="min-w-0">
                             <p class="text-xs font-bold truncate">${b.title}</p>
@@ -1841,19 +1846,16 @@
               ${sel ? `
                 <div class="mt-2.5 p-3 rounded-2xl bg-gray-50 border border-gray-200 flex items-center gap-3">
                   ${sel.coverUrl ? `
-                    <img
-                      src="${sel.coverUrl}"
-                      alt="책 표지"
-                      class="w-10 h-14 object-cover rounded-[4px] shrink-0 shadow-xs border border-black/10 bg-gray-200"
-                      onerror="this.style.display='none'"
-                    />
+                    <div class="relative w-10 h-14 rounded-[4px] overflow-hidden shrink-0 shadow-xs border border-black/10 bg-gray-200">
+                      <img
+                        src="${sel.coverUrl}"
+                        alt="책 표지"
+                        class="w-full h-full object-cover block"
+                        onerror="this.parentElement.style.display='none'"
+                      />
+                      <div class="pointer-events-none absolute inset-0 bg-black/15"></div>
+                    </div>
                   ` : ''}
-                  <div class="min-w-0 flex-1">
-                    <p class="text-xs font-extrabold text-gray-900 truncate">${sel.title}</p>
-                    <p class="text-[11px] text-gray-500 truncate mt-0.5">${selMeta}</p>
-                  </div>
-                </div>
-              ` : ''}
             ` : `
               <div class="space-y-2.5 bg-gray-50 p-3.5 rounded-2xl border border-gray-200/80">
                 <input
@@ -2257,13 +2259,16 @@
 
           <div class="flex items-start gap-4 mb-5">
             <div class="shrink-0">
-              ${coverUrl ? `
-                <img src="${coverUrl}" alt="${book.title}" class="w-20 h-28 rounded-lg object-cover shadow-md bg-gray-100" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              ` : ''}
-              <div style="display: ${coverUrl ? 'none' : 'flex'}; background-color: ${book.spineColor}; color: ${book.textColor};" class="w-20 h-28 rounded-lg p-2.5 flex-col justify-between shadow-md">
-                <span style="background-color: ${book.bandColor};" class="w-8 h-1 rounded-full"></span>
-                <p class="text-xs font-extrabold leading-snug">${book.title}</p>
-                <span class="font-receipt text-[9px] opacity-80">${book.pages}p</span>
+              <div class="relative w-20 h-28 rounded-lg overflow-hidden shadow-md bg-gray-100">
+                ${coverUrl ? `
+                  <img src="${coverUrl}" alt="${book.title}" class="w-full h-full object-cover block" onerror="this.style.display='none'; this.nextElementSibling.style.display='none'; this.parentElement.querySelector('.detail-cover-fallback').style.display='flex';" />
+                  <div class="pointer-events-none absolute inset-0 bg-black/15"></div>
+                ` : ''}
+                <div style="display: ${coverUrl ? 'none' : 'flex'}; background-color: ${book.spineColor}; color: ${book.textColor};" class="detail-cover-fallback w-full h-full p-2.5 flex-col justify-between">
+                  <span style="background-color: ${book.bandColor};" class="w-8 h-1 rounded-full"></span>
+                  <p class="text-xs font-extrabold leading-snug">${book.title}</p>
+                  <span class="font-receipt text-[9px] opacity-80">${book.pages}p</span>
+                </div>
               </div>
             </div>
 
