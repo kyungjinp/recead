@@ -910,6 +910,7 @@
         </div>
       `;
     }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -1856,6 +1857,12 @@
                       <div class="pointer-events-none absolute inset-0 bg-black/15"></div>
                     </div>
                   ` : ''}
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-extrabold text-gray-900 truncate">${sel.title}</p>
+                    <p class="text-[11px] text-gray-500 truncate mt-0.5">${selMeta}</p>
+                  </div>
+                </div>
+              ` : ''}
             ` : `
               <div class="space-y-2.5 bg-gray-50 p-3.5 rounded-2xl border border-gray-200/80">
                 <input
