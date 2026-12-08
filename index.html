@@ -733,7 +733,11 @@
       return state.records
         .map((r, idx) => ({ book: r, orderKey: getFallbackCompletedOrderTime(r, idx) }))
         .filter(item => item.book.endDate !== null)
-        .sort((a, b) => a.orderKey - b.orderKey)
+        .sort((a, b) => {
+          const dateDiff = a.book.endDate.localeCompare(b.book.endDate);
+          if (dateDiff !== 0) return dateDiff;
+          return a.orderKey - b.orderKey;
+        })
         .map(item => item.book);
     }
 
